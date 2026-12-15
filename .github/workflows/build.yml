@@ -23,8 +23,28 @@ jobs:
         working-directory: Misha_Clicker_Android_Project
         run: gradle assembleDebug
 
+      - name: Sign APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/misha-release.jks"
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+
+          "$APKSIGNER" sign \
+            --ks "$RUNNER_TEMP/misha-release.jks" \
+            --ks-key-alias misha \
+            --ks-pass env:KEY_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out Misha-Clicker.apk \
+            Misha_Clicker_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+
+          "$APKSIGNER" verify Misha-Clicker.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Misha-Clicker-APK
-          path: Misha_Clicker_Android_Project/app/build/outputs/apk/debug/*.apk
+          path: Misha-Clicker.apk
+          if-no-files-found: error
