@@ -1,0 +1,5 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.mishaclicker.game'; compileSdk 35
+ defaultConfig { applicationId 'com.mishaclicker.game'; minSdk 26; targetSdk 34; versionCode 22; versionName '2.2' }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
